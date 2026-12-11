@@ -8,6 +8,8 @@ type Props = {
   hasNext: boolean;
   unavailable: boolean;
   management?: boolean;
+  basePath?: string;
+  embedded?: boolean;
 };
 
 export function VacancyList({
@@ -16,8 +18,10 @@ export function VacancyList({
   hasNext,
   unavailable,
   management = false,
+  basePath = "/",
+  embedded = false,
 }: Props) {
-  const path = management ? "/gestao" : "/";
+  const path = management ? "/gestao" : basePath;
   function pageUrl(
     page: number,
     action?: { nova: string } | { editar: string },
@@ -55,42 +59,49 @@ export function VacancyList({
   }
 
   return (
-    <section aria-labelledby="vagas-titulo">
-      <div className="list-heading">
-        <h2 id="vagas-titulo">
-          {management ? "Vagas cadastradas" : "Lista de vagas"}
-        </h2>
-        {management && !unavailable && (
-          <Link
-            className="button"
-            scroll={false}
-            href={pageUrl(filters.page, { nova: "1" })}
-          >
-            Nova vaga
-          </Link>
-        )}
-      </div>
-      <form className="filters" action={path}>
-        <label>
-          Buscar vaga
-          <input
-            type="search"
-            name="q"
-            defaultValue={filters.q}
-            maxLength={100}
-            placeholder="Ocupação, escolaridade ou experiência"
-          />
-        </label>
-        <label>
-          Situação
-          <select name="status" defaultValue={filters.status}>
-            <option value="all">Todas</option>
-            <option value="open">Disponíveis</option>
-            <option value="filled">Preenchidas</option>
-          </select>
-        </label>
-        <button type="submit">Buscar</button>
-      </form>
+    <section
+      aria-labelledby={embedded ? undefined : "vagas-titulo"}
+      aria-label={embedded ? "Vagas de emprego" : undefined}
+    >
+      {!embedded && (
+        <>
+          <div className="list-heading">
+            <h2 id="vagas-titulo">
+              {management ? "Vagas cadastradas" : "Lista de vagas"}
+            </h2>
+            {management && !unavailable && (
+              <Link
+                className="button"
+                scroll={false}
+                href={pageUrl(filters.page, { nova: "1" })}
+              >
+                Nova vaga
+              </Link>
+            )}
+          </div>
+          <form className="filters" action={path}>
+            <label>
+              Buscar vaga
+              <input
+                type="search"
+                name="q"
+                defaultValue={filters.q}
+                maxLength={100}
+                placeholder="Ocupação, escolaridade ou experiência"
+              />
+            </label>
+            <label>
+              Situação
+              <select name="status" defaultValue={filters.status}>
+                <option value="all">Todas</option>
+                <option value="open">Disponíveis</option>
+                <option value="filled">Preenchidas</option>
+              </select>
+            </label>
+            <button type="submit">Buscar</button>
+          </form>
+        </>
+      )}
       {unavailable ? (
         <p role="alert" className="notice">
           A lista está temporariamente indisponível. Tente novamente mais tarde.
