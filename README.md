@@ -18,6 +18,38 @@ O projeto utiliza Next.js App Router, TypeScript strict, Bun, PostgreSQL, Drizzl
 
 Abra http://localhost:3000. O banco recém-migrado começa vazio. Para cadastrar vagas pela interface, habilite o acesso institucional.
 
+### PostgreSQL local portátil (Windows)
+
+O projeto pode usar uma instância descartável do PostgreSQL em `.local/` (ignorada pelo Git). O `.env` correspondente aponta para `postgres://pat@127.0.0.1:5432/pat`, com autenticação `trust` restrita ao loopback.
+
+```sh
+# subir em primeiro plano
+.local/pgsql/bin/postgres -D .local/pgdata -p 5432 -c listen_addresses=127.0.0.1
+
+# parar
+.local/pgsql/bin/pg_ctl -D .local/pgdata stop
+
+# conferir os registros
+.local/pgsql/bin/psql -h 127.0.0.1 -U pat -d pat -c "select count(*) from vacancies;"
+```
+
+`bun run db:migrate` cria o esquema e carrega as 17 vagas de `0002_seed_legacy_vacancies.sql`. Diagnóstico da listagem: banco inacessível ou `.env` incompleto exibem "A lista está temporariamente indisponível"; banco acessível e sem dados exibem "Nenhuma vaga encontrada".
+
+## Listagem para incorporação
+
+A rota `/vagas-lista` apresenta apenas a lista de vagas — tabela em telas maiores, cartões em telas pequenas — com a data de atualização. Ela não inclui cabeçalho do site, título, busca, filtros nem acesso à gestão, para uso em iframe em outra página institucional.
+
+```html
+<iframe
+  src="<APP_URL>/vagas-lista"
+  title="Vagas disponíveis no PAT de Pindamonhangaba"
+  loading="lazy"
+  height="900"
+></iframe>
+```
+
+A página usa caminhos relativos, de modo que busca e paginação permanecem dentro do iframe. Defina a altura pelo conteúdo ou ajuste-a pelo script da página que incorpora.
+
 ## Acesso institucional
 
 Para testar a gestão sem Keycloak, configure `DEV_SKIP_AUTH=true` no `.env`
